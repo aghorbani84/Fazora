@@ -6,6 +6,13 @@ unsound = "all"
 ignore = [
   { id = "RUSTSEC-2024-0429", reason = "glib 0.18 is transitively required by Dioxus Desktop's GTK3/WebKitGTK 0.18 stack; glib 0.20 is not compatible with this gtk-rs stack. FAZORA does not call VariantStrIter. Revisit when Dioxus Desktop upgrades to a compatible patched GTK stack." },
   { id = "RUSTSEC-2026-0097", reason = "rand 0.7.3 is build-time transitive through kuchikiki/selectors/phf_codegen. The advisory requires a custom logger to call rand thread_rng during reseeding; FAZORA does not implement such a logger or use rand directly. Revisit after upstream dependency removal/update." },
+  # RUSTSEC-2026-0717: tao 0.34.8 unsound (X11 null-deref when XOpenDisplay fails).
+  # Upstream-blocked: dioxus 0.7.10 -> dioxus-desktop 0.7.10 pins tao ^0.34.0 (max
+  # 0.34.8); the fix (tao >= 0.37.2) only arrives with dioxus 0.8, which is still
+  # alpha. The advisory only triggers when an X11 display cannot be opened
+  # (X server unreachable / too many connections); normal X11 and Wayland runs are
+  # unaffected. Scoped, documented exception with review date: 2027-02-01.
+  { id = "RUSTSEC-2026-0717", reason = "X11 null-deref in tao 0.34.8 is upstream-blocked by dioxus-desktop 0.7.10 (pins tao ^0.34.0; fix in tao 0.37.2+ only with dioxus 0.8, still alpha). Only triggers when an X11 display cannot be opened. Scoped exception; review date 2027-02-01." },
 ]
 
 [licenses]
