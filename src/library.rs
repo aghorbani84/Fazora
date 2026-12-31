@@ -89,7 +89,7 @@ impl LibraryService {
                 .map(u64::from)
                 .sum(),
             indexed_dirs: self.media_dirs.read().len(),
-            last_scan: Some(chrono::Utc::now().timestamp_millis()),
+            last_scan: Some(crate::queue::now_unix_millis()),
         };
         let mut stats_signal = self.stats;
         stats_signal.set(stats);

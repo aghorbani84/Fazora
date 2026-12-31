@@ -4,6 +4,17 @@ use crate::models::Track;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
+/// Current wall-clock time as milliseconds since the Unix epoch.
+///
+/// Replaces `chrono::Utc::now().timestamp_millis()`: chrono 0.4 is unmaintained
+/// (RUSTSEC-2026-0543) and timestamps were the only thing FAZORA used from it.
+pub(crate) fn now_unix_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or(0)
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct QueueEntry {
     pub id: String,
@@ -67,7 +78,7 @@ impl QueueService {
         let entry = QueueEntry {
             id: uuid::Uuid::new_v4().to_string(),
             track,
-            queued_at: chrono::Utc::now().timestamp_millis(),
+            queued_at: now_unix_millis(),
         };
         let mut entries_signal = self.entries;
         let mut entries = entries_signal.write();
@@ -88,7 +99,7 @@ impl QueueService {
             entries.push(QueueEntry {
                 id: uuid::Uuid::new_v4().to_string(),
                 track,
-                queued_at: chrono::Utc::now().timestamp_millis(),
+                queued_at: now_unix_millis(),
             });
         }
     }
@@ -156,8 +167,8 @@ impl QueueService {
             description: None,
             track_ids,
             artwork: None,
-            created_at: chrono::Utc::now().timestamp_millis(),
-            modified_at: chrono::Utc::now().timestamp_millis(),
+            created_at: now_unix_millis(),
+            modified_at: now_unix_millis(),
             favorite: false,
         }
     }
